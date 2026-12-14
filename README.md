@@ -1,18 +1,37 @@
-# Java Code Review
+# Java Code Review Skill
 
-**按《阿里巴巴 Java 开发手册》黄山版审查本次变更。** 第一版只生成审查意见。默认规则共 324 个分级项，11 项可以通过 JDK 语法树预先定位部分写法，其余需要审查代理或人工结合代码判断。
+**给 AI Agent 一份 Java 变更、PR 差异或代码片段，即可按阿里巴巴《Java 开发手册》黄山版审查。** 支持 Java、MyBatis 和 MySQL，涵盖 24 组、324 个分级项。审查结果标明代码证据、影响、规范出处、修改建议和验证方法。
 
-[规则目录](rules/README.md) · [审查指令](SKILL.md) · [试审报告](examples/review.md) · [配置](config/review.toml) · [版本记录](CHANGELOG.md)
+[审查示例](examples/review.md) · [规则目录](rules/README.md) · [单文件版](portable/java-code-review.md) · [团队配置](config/review.toml) · [版本记录](CHANGELOG.md)
 
-## 用 Codex 做完整审查
+## 选择接入方式
 
-在待审项目中发送下面的请求。把路径换成这份仓库的实际位置，无需将脚本复制到业务项目。
+| 你的 Agent 能做什么 | 如何使用 |
+| --- | --- |
+| 支持 [Agent Skills 开放规范](https://agentskills.io/specification) | 安装整个技能目录，入口为 [SKILL.md](SKILL.md)。安装后直接用自然语言提出审查请求。 |
+| 能读项目文件，没有技能安装入口 | 下载仓库，让 Agent 读取 SKILL.md，按相对路径读取所需的规则表和模板。 |
+| 只能聊天或接收附件 | 附上[独立 Markdown](portable/java-code-review.md) 和待审代码或补丁。也可以把两者粘贴进对话。全部规则和报告模板均已内嵌。 |
+| 能运行本地命令 | 可额外启用 Java 语法树扫描，为 11 条规则提供初筛线索。 |
 
-> 请读取 /path/to/java-code-review/SKILL.md，按其中流程审查当前仓库的暂存区。请复核静态候选和自动检查未覆盖的条款，列出文件行号、规范来源、影响和修改建议。仅输出报告。
+### 安装目录版
 
-如果已将本仓库作为技能安装，可直接使用 $java-code-review。单独运行脚本只做本地初筛，不调用模型。
+如果使用 [Skills CLI](https://github.com/vercel-labs/skills)，在项目目录运行以下命令，按提示选择目标 Agent。
 
-## 在终端运行初筛
+```sh
+npx skills add AmberyWang/java-code-review --skill java-code-review
+```
+
+也可下载仓库并将包含 SKILL.md 的目录命名为 java-code-review，放在客户端指定的技能目录下。保留 rules、templates、config 和 scripts 等子目录。各客户端的安装位置与触发方式由客户端决定。
+
+### 发起审查
+
+> 请用 java-code-review 审查附带的 PR 差异。按影响排序，说明触发条件和最小修复方式。只输出报告，不改代码。
+
+只提供片段时，可以直接问“请按照附件中的规则审查下面的方法”。没有基线时会说明无法区分存量问题。短上下文环境可只提供 SKILL.md、所需规则表及代码。缺少规则表时不推测条款编号。分享代码前请核实所用平台的权限和数据范围。
+
+## 可选的本地初筛
+
+文本审查无需安装工具。单独运行脚本仅产生语法候选，不调用任何模型。
 
 准备 Git、Python 3.11 及以上和完整的 JDK 17 及以上。无需安装 Python 第三方包、Maven 或 Gradle。在本仓库根目录运行以下命令。
 
@@ -38,7 +57,7 @@ python3 scripts/review.py --repo "$REPO" --base main --head HEAD
 
 退出码 0 表示初筛运行完毕，即使存在候选也返回 0。退出码 2 表示输入有误、缺少工具或扫描不完整。请查看错误和 warnings。若没有变更，脚本不会自动扩大为全仓扫描。
 
-## 第一版自动检查范围
+## 自动检查范围
 
 | 分组 | 自动定位的写法 |
 | --- | --- |
@@ -56,3 +75,14 @@ python3 scripts/review.py --repo "$REPO" --base main --head HEAD
 3. 路径以仓库根目录为基准，按 Python fnmatchcase 区分大小写。星号能匹配斜杠，*.java 包含子目录。例外建议写完整文件名。请勿直接加载来自未审核分支的配置。
 4. 为新规则准备应当报告和不应报告的例子。先运行配置校验、路径查询和自动测试，再选历史提交复核。记录误报原因、采纳结果和适用边界。
 5. 更新版本号和 CHANGELOG，经过团队评审后发布 Git 标签。建议把纠错、增补规则、改变既有规则含义分别对应补丁、次版本和主版本变更。
+
+
+## 维护单文件版
+
+修改审查流程、模板或默认条款后，在仓库根目录重新生成并验证。单文件版只打包公开规则和通用流程，不读取本地配置、审查记录或被审项目。团队如需差异化规则，可单独提供已批准的条款与例外。
+
+```sh
+python3 scripts/export_skill.py
+python3 scripts/export_skill.py --check
+python3 -m unittest discover -s tests -v
+```

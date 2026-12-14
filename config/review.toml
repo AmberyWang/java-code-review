@@ -1,5 +1,5 @@
 # 项目需要差异化规则时，复制整个文件，用 --config 显式指定副本。
-version = "1.0.0"
+version = "1.1.0"
 disabled = []
 exclude = []
 # exclude = ["**/generated/**"]  # 路径从仓库根目录开始匹配

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Java 代码审查"
-  short_description: "按阿里黄山版和团队规则增量审查 Java 代码，输出可追溯的问题清单"
-  default_prompt: "请使用 $java-code-review 审查工作区改动，按严重程度列出问题和依据，仅输出报告。"
